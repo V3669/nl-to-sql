@@ -1,0 +1,1173 @@
+tables:
+  approval_matrix:
+    columns:
+      approver_email:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - system@cashflo.io
+        - hod@cashflo.io
+        - manish.gupta@cashflo.io
+        - ananya.k@cashflo.io
+        type: TEXT
+      approver_name:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - System
+        - Respective HOD
+        - Manish Gupta
+        - Ananya Krishnan
+        type: TEXT
+      approver_role:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Auto
+        - Department Head
+        - Finance Controller
+        - CFO
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        type: INTEGER
+      max_amount:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 100000
+        - 1000000
+        - 5000000
+        - 999999999
+        type: DECIMAL(15,2)
+      min_amount:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 0
+        - 100001
+        - 1000001
+        - 5000001
+        type: DECIMAL(15,2)
+    description: ''
+    metrics: {}
+    relationships: []
+    row_count: 4
+    synonyms: []
+  companies:
+    columns:
+      city:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Mumbai
+        - Bangalore
+        type: TEXT
+      gstin:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 27AABCC1234F1Z5
+        - 29AABCC5678G1Z3
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        type: INTEGER
+      is_buyer:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        type: INTEGER
+      name:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - Cashflo Technologies Pvt Ltd
+        - Cashflo Financial Services Ltd
+        type: TEXT
+      pan:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - AABCC1234F
+        - AABCC5678G
+        type: TEXT
+      state_code:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '27'
+        - '29'
+        type: TEXT
+    description: ''
+    metrics: {}
+    relationships: []
+    row_count: 2
+    synonyms: []
+  departments:
+    columns:
+      budget_annual:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 5000000
+        - 3000000
+        - 2000000
+        - 4000000
+        - 1500000
+        type: DECIMAL(15,2)
+      company_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 2
+        type: INTEGER
+      head_email:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - rahul.sharma@cashflo.io
+        - priya.menon@cashflo.io
+        - aditya.patel@cashflo.io
+        - sneha.iyer@cashflo.io
+        - vikram.joshi@cashflo.io
+        type: TEXT
+      head_name:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Rahul Sharma
+        - Priya Menon
+        - Aditya Patel
+        - Sneha Iyer
+        - Vikram Joshi
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      name:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - Engineering
+        - Operations
+        - Marketing
+        - HR
+        type: TEXT
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: company_id
+      to: companies
+      to_col: id
+    row_count: 5
+    synonyms: []
+  grn_line_items:
+    columns:
+      grn_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      po_line_item_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      product_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 4
+        - 12
+        - 7
+        - 10
+        type: INTEGER
+      quantity_received:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 20
+        - 2
+        - 10
+        - 1.1
+        - 1
+        type: DECIMAL(10,2)
+      quantity_rejected:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 0
+        - 1
+        - 2
+        type: DECIMAL(10,2)
+      remarks:
+        description: ''
+        nullable: true
+        pk: false
+        type: TEXT
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: po_line_item_id
+      to: po_line_items
+      to_col: id
+    - from_col: product_id
+      to: products
+      to_col: id
+    - from_col: grn_id
+      to: grns
+      to_col: id
+    row_count: 188
+    synonyms: []
+  grns:
+    columns:
+      grn_date:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - '2025-08-14'
+        - '2025-05-19'
+        - '2026-01-06'
+        - '2025-12-11'
+        - '2025-08-08'
+        type: DATE
+      grn_number:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - GRN-2025-0001
+        - GRN-2025-0002
+        - GRN-2025-0003
+        - GRN-2025-0004
+        - GRN-2025-0005
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      po_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      received_by:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Receiving Clerk
+        - Warehouse Team
+        - Ops Manager
+        type: TEXT
+      status:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - confirmed
+        - partial
+        type: TEXT
+      vendor_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 8
+        - 3
+        - 9
+        - 7
+        - 15
+        type: INTEGER
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: vendor_id
+      to: vendors
+      to_col: id
+    - from_col: po_id
+      to: purchase_orders
+      to_col: id
+    row_count: 68
+    synonyms: []
+  invoice_line_items:
+    columns:
+      cgst:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 53633.93
+        - 3507.23
+        - 824.52
+        - 0
+        - 1398.67
+        type: DECIMAL(10,2)
+      description:
+        description: ''
+        nullable: true
+        pk: false
+        type: TEXT
+      hsn_code:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '882209.6'
+        - '41456.64'
+        - '16965.4'
+        - '49239.7'
+        - '15540.85'
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      igst:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 0
+        - 8863.15
+        - 9327.08
+        - 3610.96
+        - 3033.34
+        type: DECIMAL(10,2)
+      invoice_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      product_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 4
+        - 12
+        - 7
+        - 10
+        type: INTEGER
+      quantity:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 13.51
+        - 1.88
+        - 10.8
+        - 10
+        - 1
+        type: DECIMAL(10,2)
+      sgst:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 53633.93
+        - 3507.23
+        - 824.52
+        - 0
+        - 1398.67
+        type: DECIMAL(10,2)
+      total_amount:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 595932.58
+        - 38969.24
+        - 9161.32
+        - 49239.7
+        - 15540.85
+        type: DECIMAL(15,2)
+      unit_rate:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 44110.48
+        - 20728.32
+        - 848.27
+        - 4923.97
+        - 15540.85
+        type: DECIMAL(12,2)
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: product_id
+      to: products
+      to_col: id
+    - from_col: invoice_id
+      to: invoices
+      to_col: id
+    row_count: 281
+    synonyms: []
+  invoices:
+    columns:
+      approval_date:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '2025-06-19'
+        - '2026-01-11'
+        - '2026-01-30'
+        - '2025-08-02'
+        - '2025-10-28'
+        type: DATE
+      approved_by:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Department Head
+        - Finance Controller
+        - CFO
+        - System (Auto)
+        type: TEXT
+      company_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 2
+        - 1
+        type: INTEGER
+      created_at:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '2025-09-04 00:00:00'
+        - '2025-05-29 00:00:00'
+        - '2025-06-17 00:00:00'
+        - '2026-01-07 00:00:00'
+        - '2026-01-29 00:00:00'
+        type: TIMESTAMP
+      currency:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - INR
+        type: TEXT
+      deviation_details:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Unit rate on one or more line items differs from PO rate by >2%
+        - No GRN found for referenced PO
+        - Invoice total 239604.4 exceeds PO total 202231.94 by more than 10%
+        - Invoice total 1774992.77 exceeds PO total 1465897.36 by more than 10%
+        - Invoice total 474767.47 exceeds PO total 415224.3 by more than 10%
+        type: TEXT
+      deviation_type:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Rate Mismatch
+        - Missing GRN
+        - Amount Mismatch > 10%
+        type: TEXT
+      due_date:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '2025-11-03'
+        - '2025-06-28'
+        - '2025-08-01'
+        - '2026-02-06'
+        - '2026-02-28'
+        type: DATE
+      grand_total:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 759994.51
+        - 883618.75
+        - 494159
+        - 2942010.34
+        - 1342455.26
+        type: DECIMAL(15,2)
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      invoice_date:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - '2025-09-04'
+        - '2025-05-29'
+        - '2025-06-17'
+        - '2026-01-07'
+        - '2026-01-29'
+        type: DATE
+      invoice_number:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - INV-08-00001
+        - INV-03-00002
+        - INV-03-00003
+        - INV-09-00004
+        - INV-09-00005
+        type: TEXT
+      po_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      status:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - validated
+        - approved
+        - paid
+        - partially_paid
+        - received
+        type: TEXT
+      total_tax:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 115931.37
+        - 134789.3
+        - 75380.19
+        - 448781.24
+        - 204781.31
+        type: DECIMAL(15,2)
+      total_taxable_amount:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 644063.14
+        - 748829.45
+        - 418778.81
+        - 2493229.1
+        - 1137673.95
+        type: DECIMAL(15,2)
+      vendor_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 8
+        - 3
+        - 9
+        - 7
+        - 15
+        type: INTEGER
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: po_id
+      to: purchase_orders
+      to_col: id
+    - from_col: company_id
+      to: companies
+      to_col: id
+    - from_col: vendor_id
+      to: vendors
+      to_col: id
+    row_count: 101
+    synonyms: []
+  payments:
+    columns:
+      amount:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 2942010.34
+        - 752963.99
+        - 534274.74
+        - 1050531.51
+        - 8796520.81
+        type: DECIMAL(15,2)
+      bank_account:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - HDFC-XXXX1234
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      invoice_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 4
+        - 5
+        - 11
+        - 17
+        - 18
+        type: INTEGER
+      payment_date:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - '2026-02-06'
+        - '2026-03-12'
+        - '2025-09-11'
+        - '2025-11-03'
+        - '2026-02-21'
+        type: DATE
+      payment_mode:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - RTGS
+        - NEFT
+        - UPI
+        type: TEXT
+      reference_number:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - TXN946721
+        - TXN246991
+        - TXN143860
+        - TXN891937
+        - TXN120480
+        type: TEXT
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: invoice_id
+      to: invoices
+      to_col: id
+    row_count: 38
+    synonyms: []
+  po_line_items:
+    columns:
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      po_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      product_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 1
+        - 4
+        - 12
+        - 7
+        - 10
+        type: INTEGER
+      quantity:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 20
+        - 2
+        - 10
+        - 1
+        - 50
+        type: DECIMAL(10,2)
+      tax_rate:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 18
+        type: DECIMAL(5,2)
+      total_amount:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 882209.6
+        - 41456.64
+        - 16965.4
+        - 49239.7
+        - 15540.85
+        type: DECIMAL(15,2)
+      unit_rate:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 44110.48
+        - 20728.32
+        - 848.27
+        - 4923.97
+        - 15540.85
+        type: DECIMAL(12,2)
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: product_id
+      to: products
+      to_col: id
+    - from_col: po_id
+      to: purchase_orders
+      to_col: id
+    row_count: 218
+    synonyms: []
+  products:
+    columns:
+      category:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - IT Services
+        - Hardware
+        - Stationery
+        - Facility
+        - Consulting
+        type: TEXT
+      code:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - CHM-001
+        - CON-001
+        - FAC-001
+        - FAC-002
+        - HW-001
+        type: TEXT
+      hsn_code:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '998314'
+        - '998316'
+        - '847130'
+        - '852849'
+        - '843180'
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 12
+        - 10
+        - 8
+        - 9
+        - 3
+        type: INTEGER
+      name:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - Cloud Hosting - Monthly
+        - Software License - Annual
+        - Laptop - Business
+        - Monitor - 27 inch
+        - Keyboard & Mouse Kit
+        type: TEXT
+      standard_rate:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 45000
+        - 120000
+        - 75000
+        - 22000
+        - 3500
+        type: DECIMAL(12,2)
+      unit:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - MOS
+        - NOS
+        - PKT
+        - DAY
+        type: TEXT
+    description: ''
+    metrics: {}
+    relationships: []
+    row_count: 12
+    synonyms: []
+  purchase_orders:
+    columns:
+      approved_by:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - System
+        type: TEXT
+      company_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 2
+        - 1
+        type: INTEGER
+      created_at:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '2025-07-22 00:00:00'
+        - '2025-05-03 00:00:00'
+        - '2025-12-27 00:00:00'
+        - '2025-11-23 00:00:00'
+        - '2025-07-21 00:00:00'
+        type: TIMESTAMP
+      department_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 3
+        - 4
+        - 5
+        - 1
+        - 2
+        type: INTEGER
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      po_date:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - '2025-07-22'
+        - '2025-05-03'
+        - '2025-12-27'
+        - '2025-11-23'
+        - '2025-07-21'
+        type: DATE
+      po_number:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - PO-2025-0001
+        - PO-2025-0002
+        - PO-2025-0003
+        - PO-2025-0004
+        - PO-2025-0005
+        type: TEXT
+      status:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - partially_received
+        - approved
+        - closed
+        - received
+        type: TEXT
+      total_amount:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 940631.64
+        - 748829.45
+        - 2493229.1
+        - 245773.22
+        - 15743.93
+        type: DECIMAL(15,2)
+      vendor_id:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 8
+        - 3
+        - 9
+        - 7
+        - 15
+        type: INTEGER
+    description: ''
+    metrics: {}
+    relationships:
+    - from_col: department_id
+      to: departments
+      to_col: id
+    - from_col: vendor_id
+      to: vendors
+      to_col: id
+    - from_col: company_id
+      to: companies
+      to_col: id
+    row_count: 80
+    synonyms: []
+  vendors:
+    columns:
+      city:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - Delhi
+        - Bangalore
+        - Mumbai
+        - Hyderabad
+        - Chennai
+        type: TEXT
+      gstin:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 36AAPA0371A1Z2
+        - 29ABPB1482B1Z3
+        - 27ACPC2593C1Z7
+        - 29ADPD3604D1Z9
+        - 36AEPE4715E1Z9
+        type: TEXT
+      id:
+        description: ''
+        nullable: true
+        pk: true
+        sample_values:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        type: INTEGER
+      is_watchlist:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 0
+        - 1
+        type: INTEGER
+      name:
+        description: ''
+        nullable: false
+        pk: false
+        sample_values:
+        - TechServe Solutions Pvt Ltd
+        - CloudNet Infra
+        - PrintMax Stationery
+        - GreenLogistics Transport
+        - DataPipe Analytics LLP
+        type: TEXT
+      onboarded_date:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '2024-01-15'
+        - '2023-02-22'
+        - '2023-01-16'
+        - '2023-01-14'
+        - '2023-04-23'
+        type: DATE
+      pan:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - AAPA0371A
+        - ABPB1482B
+        - ACPC2593C
+        - ADPD3604D
+        - AEPE4715E
+        type: TEXT
+      payment_terms_days:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - 30
+        - 60
+        - 45
+        - 15
+        type: INTEGER
+      rating:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - A
+        - C
+        - B
+        - D
+        type: TEXT
+      state_code:
+        description: ''
+        nullable: true
+        pk: false
+        sample_values:
+        - '36'
+        - '29'
+        - '27'
+        - '06'
+        - '33'
+        type: TEXT
+    description: ''
+    metrics: {}
+    relationships: []
+    row_count: 15
+    synonyms: []

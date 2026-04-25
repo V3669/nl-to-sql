@@ -1,0 +1,35 @@
+# ── Secrets & credentials ────────────────────────────────────────────────────
+.env
+service-account.json
+*.json.bak
+
+# ── Generated runtime files ──────────────────────────────────────────────────
+cache.db
+*.db-shm
+*.db-wal
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# ── Virtual environment ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Task / challenge documents (not part of submission) ──────────────────────
+TASK.md
+GIVEN_TASK.md
+*.docx
+Task_cashflo.txt
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

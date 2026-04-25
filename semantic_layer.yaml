@@ -1,0 +1,588 @@
+# schema_version is computed at load time from this file's content hash — do NOT put it here
+
+tables:
+  companies:
+    description: "Buyer companies using the Cashflo platform. Each company can have multiple departments and raise purchase orders."
+    synonyms: ["buyer", "organisation", "firm", "entity", "company"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      name:
+        description: "Legal name of the company"
+        type: TEXT
+      gstin:
+        description: "GST identification number of the company"
+        type: TEXT
+      pan:
+        description: "PAN (Permanent Account Number) of the company"
+        type: TEXT
+      state_code:
+        description: "Indian state code for GST purposes"
+        type: TEXT
+      city:
+        description: "City where the company is headquartered"
+        type: TEXT
+      is_buyer:
+        description: "1 = this entity is a buyer/purchaser, 0 = seller"
+        type: INTEGER
+        values: [0, 1]
+    metrics:
+      buyer_count: "COUNT(*) WHERE is_buyer = 1"
+    relationships:
+      - to: departments
+        join: "companies.id = departments.company_id"
+        cardinality: "one-to-many"
+      - to: purchase_orders
+        join: "companies.id = purchase_orders.company_id"
+        cardinality: "one-to-many"
+      - to: invoices
+        join: "companies.id = invoices.company_id"
+        cardinality: "one-to-many"
+
+  departments:
+    description: "Departments within each buyer company. Each department has an annual budget and a head. Purchase orders are raised by departments."
+    synonyms: ["dept", "team", "division", "business unit", "cost center"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      company_id:
+        description: "FK to companies table"
+        type: INTEGER
+      name:
+        description: "Department name (e.g., Engineering, Operations, Marketing, HR)"
+        type: TEXT
+      head_name:
+        description: "Name of the department head"
+        type: TEXT
+      head_email:
+        description: "Email of the department head"
+        type: TEXT
+      budget_annual:
+        description: "Annual budget allocated to the department in INR"
+        type: DECIMAL
+        is_metric: true
+    metrics:
+      total_budget: "SUM(budget_annual)"
+      avg_budget: "AVG(budget_annual)"
+    relationships:
+      - to: companies
+        join: "departments.company_id = companies.id"
+        cardinality: "many-to-one"
+      - to: purchase_orders
+        join: "departments.id = purchase_orders.department_id"
+        cardinality: "one-to-many"
+
+  vendors:
+    description: "Supplier/vendor master. Contains watchlist flag for high-risk vendors and a performance rating."
+    synonyms: ["supplier", "vendor", "party", "counterparty", "seller", "service provider"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      name:
+        description: "Vendor/supplier company name"
+        type: TEXT
+      gstin:
+        description: "GST identification number of the vendor"
+        type: TEXT
+      pan:
+        description: "PAN of the vendor"
+        type: TEXT
+      state_code:
+        description: "Indian state code for GST jurisdiction"
+        type: TEXT
+      city:
+        description: "City where the vendor is located"
+        type: TEXT
+      payment_terms_days:
+        description: "Standard payment terms in days (e.g., 30 means net-30)"
+        type: INTEGER
+      is_watchlist:
+        description: "1 = high-risk / watchlisted vendor requiring closer scrutiny, 0 = normal"
+        type: INTEGER
+        values: [0, 1]
+      rating:
+        description: "Vendor performance rating. A = best, D = worst"
+        type: TEXT
+        values: ["A", "B", "C", "D"]
+      onboarded_date:
+        description: "Date the vendor was onboarded into the system"
+        type: DATE
+    metrics:
+      watchlist_count: "COUNT(*) WHERE is_watchlist = 1"
+      avg_payment_terms: "AVG(payment_terms_days)"
+    relationships:
+      - to: purchase_orders
+        join: "vendors.id = purchase_orders.vendor_id"
+        cardinality: "one-to-many"
+      - to: invoices
+        join: "vendors.id = invoices.vendor_id"
+        cardinality: "one-to-many"
+      - to: grns
+        join: "vendors.id = grns.vendor_id"
+        cardinality: "one-to-many"
+
+  products:
+    description: "Product and service catalog. Contains items that can be ordered on purchase orders."
+    synonyms: ["item", "sku", "service", "product", "goods", "material", "line item product"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      code:
+        description: "Unique product/service code (e.g., SRV-001, MFG-005)"
+        type: TEXT
+      name:
+        description: "Product or service name"
+        type: TEXT
+      category:
+        description: "Product category (e.g., IT Services, Office Supplies, Manufacturing)"
+        type: TEXT
+      hsn_code:
+        description: "HSN (Harmonised System of Nomenclature) code for GST classification"
+        type: TEXT
+      unit:
+        description: "Unit of measurement (NOS = numbers, MOS = months, KGS = kilograms, etc.)"
+        type: TEXT
+      standard_rate:
+        description: "Standard listed price per unit in INR"
+        type: DECIMAL
+        is_metric: true
+    metrics:
+      avg_rate: "AVG(standard_rate)"
+    relationships:
+      - to: po_line_items
+        join: "products.id = po_line_items.product_id"
+        cardinality: "one-to-many"
+      - to: invoice_line_items
+        join: "products.id = invoice_line_items.product_id"
+        cardinality: "one-to-many"
+      - to: grn_line_items
+        join: "products.id = grn_line_items.product_id"
+        cardinality: "one-to-many"
+
+  purchase_orders:
+    description: "Purchase orders raised by departments to vendors. Each PO can have multiple line items and GRNs."
+    synonyms: ["PO", "purchase order", "order", "procurement order", "requisition"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      po_number:
+        description: "Unique PO identifier (e.g., PO-2025-0001)"
+        type: TEXT
+      company_id:
+        description: "FK to companies — the buyer company"
+        type: INTEGER
+      vendor_id:
+        description: "FK to vendors — the supplier being ordered from"
+        type: INTEGER
+      department_id:
+        description: "FK to departments — the department raising the PO"
+        type: INTEGER
+      po_date:
+        description: "Date the PO was created"
+        type: DATE
+      total_amount:
+        description: "Total PO value in INR including tax"
+        type: DECIMAL
+        is_metric: true
+      status:
+        description: "PO lifecycle status"
+        type: TEXT
+        values: ["draft", "approved", "partially_received", "received", "closed", "cancelled"]
+      approved_by:
+        description: "Name or role of the approver"
+        type: TEXT
+      created_at:
+        description: "Timestamp when PO was created"
+        type: TIMESTAMP
+    metrics:
+      total_po_value: "SUM(total_amount)"
+      open_po_value: "SUM(total_amount) WHERE status IN ('approved', 'partially_received')"
+      po_count: "COUNT(*)"
+    relationships:
+      - to: companies
+        join: "purchase_orders.company_id = companies.id"
+        cardinality: "many-to-one"
+      - to: vendors
+        join: "purchase_orders.vendor_id = vendors.id"
+        cardinality: "many-to-one"
+      - to: departments
+        join: "purchase_orders.department_id = departments.id"
+        cardinality: "many-to-one"
+      - to: po_line_items
+        join: "purchase_orders.id = po_line_items.po_id"
+        cardinality: "one-to-many"
+      - to: invoices
+        join: "purchase_orders.id = invoices.po_id"
+        cardinality: "one-to-many"
+      - to: grns
+        join: "purchase_orders.id = grns.po_id"
+        cardinality: "one-to-many"
+
+  po_line_items:
+    description: "Individual line items within a purchase order. Each line references a product with quantity and rate."
+    synonyms: ["PO line", "order line", "purchase line", "line item"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      po_id:
+        description: "FK to purchase_orders"
+        type: INTEGER
+      product_id:
+        description: "FK to products"
+        type: INTEGER
+      quantity:
+        description: "Quantity ordered"
+        type: DECIMAL
+        is_metric: true
+      unit_rate:
+        description: "Price per unit in INR"
+        type: DECIMAL
+        is_metric: true
+      total_amount:
+        description: "Line total = quantity × unit_rate in INR"
+        type: DECIMAL
+        is_metric: true
+      tax_rate:
+        description: "GST tax rate applied (default 18%)"
+        type: DECIMAL
+    metrics:
+      total_ordered_value: "SUM(total_amount)"
+      avg_unit_rate: "AVG(unit_rate)"
+    relationships:
+      - to: purchase_orders
+        join: "po_line_items.po_id = purchase_orders.id"
+        cardinality: "many-to-one"
+      - to: products
+        join: "po_line_items.product_id = products.id"
+        cardinality: "many-to-one"
+      - to: grn_line_items
+        join: "po_line_items.id = grn_line_items.po_line_item_id"
+        cardinality: "one-to-many"
+
+  grns:
+    description: "Goods Receipt Notes (GRN). Confirms physical receipt of goods from a vendor against a purchase order."
+    synonyms: ["GRN", "goods receipt", "delivery note", "receipt", "goods received note", "material receipt"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      grn_number:
+        description: "Unique GRN identifier (e.g., GRN-2025-0001)"
+        type: TEXT
+      po_id:
+        description: "FK to purchase_orders — PO this GRN is against"
+        type: INTEGER
+      vendor_id:
+        description: "FK to vendors — vendor who delivered"
+        type: INTEGER
+      grn_date:
+        description: "Date goods were received"
+        type: DATE
+      received_by:
+        description: "Name or role of the person who received the goods"
+        type: TEXT
+      status:
+        description: "GRN status. confirmed = all items received. partial = some items still pending."
+        type: TEXT
+        values: ["draft", "confirmed", "partial"]
+    metrics:
+      confirmed_count: "COUNT(*) WHERE status = 'confirmed'"
+      partial_count: "COUNT(*) WHERE status = 'partial'"
+    relationships:
+      - to: purchase_orders
+        join: "grns.po_id = purchase_orders.id"
+        cardinality: "many-to-one"
+      - to: vendors
+        join: "grns.vendor_id = vendors.id"
+        cardinality: "many-to-one"
+      - to: grn_line_items
+        join: "grns.id = grn_line_items.grn_id"
+        cardinality: "one-to-many"
+
+  grn_line_items:
+    description: "Individual items within a GRN. Records how many units were received and rejected per line item."
+    synonyms: ["GRN line", "receipt line", "goods line"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      grn_id:
+        description: "FK to grns"
+        type: INTEGER
+      product_id:
+        description: "FK to products"
+        type: INTEGER
+      po_line_item_id:
+        description: "FK to po_line_items — the specific ordered line this receipt matches"
+        type: INTEGER
+      quantity_received:
+        description: "Quantity of units actually received"
+        type: DECIMAL
+        is_metric: true
+      quantity_rejected:
+        description: "Quantity rejected due to quality issues (default 0)"
+        type: DECIMAL
+        is_metric: true
+      remarks:
+        description: "Optional notes about the receipt or rejection"
+        type: TEXT
+    metrics:
+      total_received: "SUM(quantity_received)"
+      total_rejected: "SUM(quantity_rejected)"
+      rejection_rate: "SUM(quantity_rejected) / NULLIF(SUM(quantity_received + quantity_rejected), 0)"
+    relationships:
+      - to: grns
+        join: "grn_line_items.grn_id = grns.id"
+        cardinality: "many-to-one"
+      - to: products
+        join: "grn_line_items.product_id = products.id"
+        cardinality: "many-to-one"
+      - to: po_line_items
+        join: "grn_line_items.po_line_item_id = po_line_items.id"
+        cardinality: "many-to-one"
+
+  invoices:
+    description: "AP invoices raised by vendors against purchase orders. Central fact table for accounts payable."
+    synonyms: ["bill", "payable", "AP document", "vendor invoice", "invoice", "outstanding"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      invoice_number:
+        description: "Vendor-assigned invoice number"
+        type: TEXT
+      vendor_id:
+        description: "FK to vendors — who raised the invoice"
+        type: INTEGER
+      company_id:
+        description: "FK to companies — the buyer receiving the invoice"
+        type: INTEGER
+      po_id:
+        description: "FK to purchase_orders — the PO this invoice is against"
+        type: INTEGER
+      invoice_date:
+        description: "Date the invoice was issued"
+        type: DATE
+      due_date:
+        description: "Payment due date"
+        type: DATE
+      total_taxable_amount:
+        description: "Invoice amount before tax in INR"
+        type: DECIMAL
+        is_metric: true
+      total_tax:
+        description: "Total GST/tax amount in INR"
+        type: DECIMAL
+        is_metric: true
+      grand_total:
+        description: "Total invoice amount including all taxes in INR"
+        type: DECIMAL
+        is_metric: true
+      currency:
+        description: "Invoice currency (default INR)"
+        type: TEXT
+      status:
+        description: "Invoice lifecycle status"
+        type: TEXT
+        values: ["received", "validated", "approved", "rejected", "on_hold", "paid", "partially_paid"]
+      deviation_type:
+        description: "Type of deviation from PO if any (e.g., price deviation, quantity deviation)"
+        type: TEXT
+      deviation_details:
+        description: "Details about the deviation from the PO"
+        type: TEXT
+      approved_by:
+        description: "Name of the person who approved the invoice"
+        type: TEXT
+      approval_date:
+        description: "Date invoice was approved"
+        type: DATE
+      created_at:
+        description: "Timestamp when invoice was entered into the system"
+        type: TIMESTAMP
+    metrics:
+      total_outstanding: "SUM(grand_total) WHERE status IN ('approved', 'validated', 'received')"
+      total_payable: "SUM(grand_total) WHERE status IN ('approved', 'validated')"
+      revenue_paid: "SUM(grand_total) WHERE status IN ('paid', 'partially_paid')"
+      overdue_count: "COUNT(*) WHERE status IN ('approved','validated','received') AND due_date < date('now')"
+      overdue_amount: "SUM(grand_total) WHERE status IN ('approved','validated','received') AND due_date < date('now')"
+      on_hold_count: "COUNT(*) WHERE status = 'on_hold'"
+      rejected_count: "COUNT(*) WHERE status = 'rejected'"
+    relationships:
+      - to: vendors
+        join: "invoices.vendor_id = vendors.id"
+        cardinality: "many-to-one"
+      - to: companies
+        join: "invoices.company_id = companies.id"
+        cardinality: "many-to-one"
+      - to: purchase_orders
+        join: "invoices.po_id = purchase_orders.id"
+        cardinality: "many-to-one"
+      - to: invoice_line_items
+        join: "invoices.id = invoice_line_items.invoice_id"
+        cardinality: "one-to-many"
+      - to: payments
+        join: "invoices.id = payments.invoice_id"
+        cardinality: "one-to-many"
+
+  invoice_line_items:
+    description: "Individual line items within an invoice. Records product, quantity, rate, and tax breakdown per line."
+    synonyms: ["invoice line", "bill line", "payable line"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      invoice_id:
+        description: "FK to invoices"
+        type: INTEGER
+      product_id:
+        description: "FK to products"
+        type: INTEGER
+      description:
+        description: "Free-text description of the line item"
+        type: TEXT
+      hsn_code:
+        description: "HSN code for GST"
+        type: TEXT
+      quantity:
+        description: "Quantity billed"
+        type: DECIMAL
+        is_metric: true
+      unit_rate:
+        description: "Rate per unit in INR"
+        type: DECIMAL
+        is_metric: true
+      total_amount:
+        description: "Line total before tax in INR"
+        type: DECIMAL
+        is_metric: true
+      cgst:
+        description: "Central GST amount in INR"
+        type: DECIMAL
+        is_metric: true
+      sgst:
+        description: "State GST amount in INR"
+        type: DECIMAL
+        is_metric: true
+      igst:
+        description: "Integrated GST amount (for inter-state) in INR"
+        type: DECIMAL
+        is_metric: true
+    metrics:
+      total_billed_value: "SUM(total_amount)"
+      total_tax_billed: "SUM(cgst + sgst + igst)"
+    relationships:
+      - to: invoices
+        join: "invoice_line_items.invoice_id = invoices.id"
+        cardinality: "many-to-one"
+      - to: products
+        join: "invoice_line_items.product_id = products.id"
+        cardinality: "many-to-one"
+
+  payments:
+    description: "Payment records against invoices. Each payment records amount, mode, date, and reference number."
+    synonyms: ["payment", "disbursement", "remittance", "transaction", "payout", "fund transfer"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      invoice_id:
+        description: "FK to invoices — which invoice this payment is against"
+        type: INTEGER
+      payment_date:
+        description: "Date the payment was made"
+        type: DATE
+      amount:
+        description: "Payment amount in INR"
+        type: DECIMAL
+        is_metric: true
+      payment_mode:
+        description: "Payment method used"
+        type: TEXT
+        values: ["NEFT", "RTGS", "UPI", "cheque"]
+      reference_number:
+        description: "Bank transaction reference number"
+        type: TEXT
+      bank_account:
+        description: "Bank account from which payment was made (masked)"
+        type: TEXT
+    metrics:
+      total_paid: "SUM(amount)"
+      payment_count: "COUNT(*)"
+    relationships:
+      - to: invoices
+        join: "payments.invoice_id = invoices.id"
+        cardinality: "many-to-one"
+
+  approval_matrix:
+    description: "Defines approval thresholds. Determines which approver role is required based on the invoice or PO amount."
+    synonyms: ["approval rule", "approval threshold", "delegation of authority", "DOA", "approver matrix"]
+    columns:
+      id:
+        description: "Primary key"
+        type: INTEGER
+        pk: true
+      min_amount:
+        description: "Minimum invoice/PO amount (inclusive) for this approval tier in INR"
+        type: DECIMAL
+        is_metric: true
+      max_amount:
+        description: "Maximum invoice/PO amount (inclusive) for this approval tier in INR"
+        type: DECIMAL
+        is_metric: true
+      approver_role:
+        description: "Role of the required approver (Auto, Department Head, Finance Controller, CFO)"
+        type: TEXT
+        values: ["Auto", "Department Head", "Finance Controller", "CFO"]
+      approver_name:
+        description: "Name of the current approver for this tier"
+        type: TEXT
+      approver_email:
+        description: "Email of the approver"
+        type: TEXT
+    metrics:
+      tier_count: "COUNT(*)"
+    relationships: []
+
+temporal_expressions:
+  "last month":   "strftime('%Y-%m', {col}) = strftime('%Y-%m', date('now', '-1 month'))"
+  "this month":   "strftime('%Y-%m', {col}) = strftime('%Y-%m', 'now')"
+  "last quarter": "{col} >= date('now', '-3 months')"
+  "last year":    "strftime('%Y', {col}) = strftime('%Y', date('now', '-1 year'))"
+  "this year":    "strftime('%Y', {col}) = strftime('%Y', 'now')"
+  "YTD":          "{col} >= date('now', 'start of year')"
+  "today":        "{col} = date('now')"
+  "last 30 days": "{col} >= date('now', '-30 days')"
+  "last 90 days": "{col} >= date('now', '-90 days')"
+
+business_rules:
+  - "status = 'paid' or status = 'partially_paid' means revenue has been realised / payment made"
+  - "status IN ('approved', 'validated', 'received') means the invoice is outstanding/unpaid"
+  - "status = 'on_hold' means the invoice is blocked and requires manual resolution"
+  - "status = 'rejected' means the invoice was rejected and will not be paid"
+  - "is_watchlist = 1 on vendors flags high-risk vendors requiring closer scrutiny"
+  - "vendor rating A = best performance, D = worst — use for vendor quality analysis"
+  - "payment_terms_days on vendors defines the expected payment window (e.g., 30 = net-30)"
+  - "grn status = 'partial' means not all ordered goods have been received yet"
+  - "po status = 'closed' means the PO is fully received and invoiced"
+  - "po status = 'cancelled' means the order was cancelled and should be excluded from active analysis"
+  - "approval_matrix defines who must approve: up to 1L = Auto, 1L-10L = Dept Head, 10L-50L = Finance Controller, above 50L = CFO"
+  - "department route to invoice: invoices.po_id -> purchase_orders.department_id -> departments.id"
+  - "deviation_type on invoices flags price or quantity mismatches from the PO"
