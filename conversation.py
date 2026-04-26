@@ -59,6 +59,7 @@ class ConversationSession:
             config=types.GenerateContentConfig(
                 system_instruction=prompts.REWRITER_SYSTEM,
                 max_output_tokens=300,
+                thinking_config=types.ThinkingConfig(thinking_budget=0),
             ),
         )
         rewritten = response.text.strip()

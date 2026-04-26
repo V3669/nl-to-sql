@@ -75,10 +75,17 @@ def generate_sql(
             system_instruction=prompts.SQL_GENERATOR_SYSTEM,
             response_schema=SQL_RESPONSE_SCHEMA,
             response_mime_type="application/json",
-            max_output_tokens=2000,
+            max_output_tokens=8192,
+            thinking_config=types.ThinkingConfig(thinking_budget=512),
         ),
     )
-    result = json.loads(response.text)
+    try:
+        result = json.loads(response.text)
+    except json.JSONDecodeError as e:
+        raise ValueError(
+            f"Model returned malformed JSON (likely truncated). "
+            f"Response length: {len(response.text)} chars. Error: {e}"
+        ) from e
 
     ambiguity = None
     if result.get("ambiguity"):

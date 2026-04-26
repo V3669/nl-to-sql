@@ -27,9 +27,10 @@ GIVEN_TASK.md
 *.docx
 Task_cashflo.txt
 
-# ── IDE ───────────────────────────────────────────────────────────────────────
+# ── IDE & local tooling ───────────────────────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
 .DS_Store
+.claude/

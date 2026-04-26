@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 
 from google import genai
@@ -104,14 +105,15 @@ def filter_tables(
                 response_schema=FILTER_RESPONSE_SCHEMA,
                 response_mime_type="application/json",
                 max_output_tokens=200,
+                thinking_config=types.ThinkingConfig(thinking_budget=0),
             ),
         )
         result = json.loads(response.text)
         tables = [t for t in result.get("tables", []) if t in tables_data]
         if tables:
             return tables
-    except Exception:
-        pass
+    except Exception as e:
+        logging.warning(f"Schema filter LLM fallback failed: {e}")
 
     # Final fallback: full schema
     return list(tables_data.keys())
